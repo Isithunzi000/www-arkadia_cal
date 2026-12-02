@@ -1,4 +1,4 @@
-// arkadia_cal v1.0.17 | 02-11-2026
+// arkadia_cal v1.0.18 | 02-12-2026
 // Kalendarz Imperium + Ishtar dla oficjalnego klienta arkadia.rpg.pl
 
 (function () {
@@ -12,8 +12,8 @@
     return;
   }
 
-  var EXT_VERSION = '1.0.17';
-  var EXT_DATE    = '09-10-2026';
+  var EXT_VERSION = '1.0.18';
+  var EXT_DATE    = '02-12-2026';
   var UPDATE_URL  = 'https://isithunzi000.github.io/www-arkadia_cal/index.json';
 
   // =========================================================================
@@ -478,9 +478,14 @@
     return best ? { trwa: false, deltaMin: best.deltaMin, nightDoy: best.nightDoy } : null;
   }
 
-  // Now: moment fazowy = 03:00 IG doby nastepujacej po dobie z tabeli
-  // NEW_MOONS (dane empiryczne 10.2026; kanon v3, paritet dargoth 1.8.27).
-  var IMP_NEW_MOON_FLIP_HOUR = 3;
+  // Now: moment fazowy = 21:00 IG doby z tabeli NEW_MOONS (ta sama chwila
+  // co dawne 03:00 doby nastepujacej, inny punkt odniesienia). Kalibracja
+  // z /czas_imperium 02-12-2026 (doba 94 IG): nowie 114/139/164 zgadzaja sie
+  // z 21:00 IG doby z tabeli, odchylenie RL <= 2 min (harness suite P).
+  var IMP_NEW_MOON_FLIP_HOUR = 21;
+
+  // Pelnia: etykieta RL = 21:00 IG doby pelni z tabeli (screen 02-12-2026).
+  var IMP_FULL_MOON_LABEL_HOUR = 21;
 
   // Pierwsza bezksiezycowa noc: [zachod(d+1), wschod(d+2)]. Lustro
   // golden ref_now_night: TRWA gdy start miniej niz nightDuration temu
@@ -509,7 +514,7 @@
   function impComputeNewMoonFlip(now, nowReal) {
     var best = null;
     for (var i = 0; i < IMP_NEW_MOONS_DOY.length; i++) {
-      var flipDoy = impNormDoy(IMP_NEW_MOONS_DOY[i] + 1);
+      var flipDoy = impNormDoy(IMP_NEW_MOONS_DOY[i]);
       var baseDelta = impDeltaMin(now, { dayOfYear: flipDoy, hour: IMP_NEW_MOON_FLIP_HOUR, minute: 0 });
       if (best === null || baseDelta < best.deltaMin) {
         best = { deltaMin: baseDelta, doy: flipDoy };
@@ -612,7 +617,7 @@
       fullLines.push('    TRWA TERAZ (do ' + formatRealDate(endReal) + ')');
       fullSortKey = -1;
     } else {
-      var dmFull = impDeltaMin(now, { dayOfYear: fullDoy, hour: 0, minute: 0 });
+      var dmFull = impDeltaMin(now, { dayOfYear: fullDoy, hour: IMP_FULL_MOON_LABEL_HOUR, minute: 0 });
       var realFull = new Date(nowReal.getTime() + dmFull * IMP_REAL_MS_PER_GAME_MINUTE);
       fullLines.push('    Data RL: ' + formatRealDate(realFull));
       fullLines.push('    Za:      ' + impFormatDelta(dmFull));
