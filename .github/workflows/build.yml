@@ -44,7 +44,7 @@ jobs:
     with:
       pkg: arkadia_cal
       version: ${{ needs.meta.outputs.version }}
-      pages-base: https://isithunzi000.github.io/www-arkadia_cal
+      pages_base: https://isithunzi000.github.io/www-arkadia_cal
     secrets:
       AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
       AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
