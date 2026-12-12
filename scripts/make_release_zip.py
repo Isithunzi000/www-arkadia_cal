@@ -3,8 +3,10 @@
 
 Wejscie: katalog zrodlowy zawierajacy arkadia_cal/{cal.js,manifest.json}
 (zrodlo prawdy zyje w zipach w releases/; ten skrypt je odtwarza).
-Wyjscie: releases/arkadia_cal_<wersja>.zip — wpisy sortowane, timestampy
-sztywne (1980-01-01), stale uprawnienia, STORED; podwojny build =
+Wyjscie: releases/arkadia_cal_<wersja>.zip + releases/arkadia_cal_<wersja>.xpi
+(XPI bajtowo identyczny z zipa — wejscie dla podpisu AMO i publisha
+na Pages pod Firefoksa). Wpisy sortowane, timestampy sztywne
+(1980-01-01), stale uprawnienia, STORED; podwojny build =
 identyczny SHA-256.
 
 Uzycie:
@@ -63,8 +65,14 @@ def main():
     if not re.fullmatch(r"\d+\.\d+\.\d+", version):
         raise SystemExit("BLAD: wersja ma byc w formacie X.Y.Z, dostalem: " + version)
     here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    out = os.path.join(here, "releases", PKG + "_" + version.replace(".", "_") + ".zip")
-    build(src_root, version, out)
+    os.makedirs(os.path.join(here, "releases"), exist_ok=True)
+    base = os.path.join(here, "releases", PKG + "_" + version.replace(".", "_"))
+    build(src_root, version, base + ".zip")
+    # XPI = te same bajty co zip (kopia), zeby Firefox i AMO dostaly
+    # identyczna zawartosc; determinizm zachowany.
+    import shutil
+    shutil.copyfile(base + ".zip", base + ".xpi")
+    print(hashlib.sha256(open(base + ".xpi", "rb").read()).hexdigest() + "  " + base + ".xpi")
 
 
 if __name__ == "__main__":

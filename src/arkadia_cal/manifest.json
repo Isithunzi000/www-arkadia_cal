@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "arkadia_cal",
-  "version": "1.0.18",
+  "version": "1.0.19",
   "description": "Kalendarz Imperium + Ishtar dla oficjalnego klienta arkadia.rpg.pl",
   "content_scripts": [
     {
@@ -18,5 +18,16 @@
   "host_permissions": [
     "https://arkadia.rpg.pl/*",
     "https://isithunzi000.github.io/*"
-  ]
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "arkadia_cal@isithunzi000",
+      "strict_min_version": "128.0",
+      "update_url": "https://isithunzi000.github.io/www-arkadia_cal/updates.json",
+      "data_collection_permissions": {
+        "required": ["none"],
+        "optional": []
+      }
+    }
+  }
 }

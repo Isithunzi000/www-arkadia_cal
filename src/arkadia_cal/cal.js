@@ -1,4 +1,4 @@
-// arkadia_cal v1.0.18 | 02-12-2026
+// arkadia_cal v1.0.19 | 12-12-2026
 // Kalendarz Imperium + Ishtar dla oficjalnego klienta arkadia.rpg.pl
 
 (function () {
@@ -12,8 +12,8 @@
     return;
   }
 
-  var EXT_VERSION = '1.0.18';
-  var EXT_DATE    = '02-12-2026';
+  var EXT_VERSION = '1.0.19';
+  var EXT_DATE    = '12-12-2026';
   var UPDATE_URL  = 'https://isithunzi000.github.io/www-arkadia_cal/index.json';
 
   // =========================================================================
@@ -38,6 +38,12 @@
 
   function stripAnsi(s) {
     return s.replace(/\x1B\[[0-?]*[ -/]*[@-~]/g, '');
+  }
+
+  // Firefox aktualizuje rozszerzenie natywnie z updates.json (gecko.update_url),
+  // wiec reczny checker (modal + pobieranie zipa) jest tam wylaczony.
+  function isFirefox() {
+    try { return /firefox/i.test(navigator.userAgent); } catch (e) { return false; }
   }
 
   function sanitizeCzasLine(line) {
@@ -1499,6 +1505,7 @@
   }
 
   setTimeout(function () {
+    if (isFirefox()) return; // natywna aktualizacja FF z updates.json
     fetch(UPDATE_URL, { cache: 'no-store' })
       .then(function (r) { return r.json(); })
       .then(function (data) {
